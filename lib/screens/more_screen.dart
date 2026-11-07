@@ -4,6 +4,7 @@ import 'package:silver_suite/core/constants/theme.dart';
 import 'package:silver_suite/core/models/premium_state.dart';
 import 'package:silver_suite/core/models/settings.dart';
 import 'package:silver_suite/core/utils/responsive.dart';
+import 'package:silver_suite/providers/app_info_provider.dart';
 import 'package:silver_suite/providers/iap_provider.dart';
 import 'package:silver_suite/providers/settings_provider.dart';
 import 'package:silver_suite/screens/calculator_screen.dart';
@@ -177,13 +178,13 @@ class MoreScreen extends ConsumerWidget {
                       ),
                       const SizedBox(height: 6),
                       const Text(
-                        'Big buttons. Clear text. Real help. Everything stays on this device â€” no account, no cloud, no tracking.',
+                        'Big buttons. Clear text. Real help. Everything stays on this device — no account, no cloud, no ads, no tracking.',
                         style: TextStyle(fontSize: 15, height: 1.4),
                       ),
                       const SizedBox(height: 8),
-                      const Text(
-                        'Version 1.0.0',
-                        style: TextStyle(
+                      Text(
+                        ref.watch(appVersionProvider).value ?? '',
+                        style: const TextStyle(
                           color: AppTheme.mute,
                           fontWeight: FontWeight.w600,
                         ),
