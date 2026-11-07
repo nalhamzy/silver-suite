@@ -13,22 +13,38 @@ IapService createIapService() {
 
 class _MobileIapService implements IapService {
   final InAppPurchase _iap = InAppPurchase.instance;
+  final _updates = StreamController<PurchaseUpdate>.broadcast();
   StreamSubscription<List<PurchaseDetails>>? _sub;
   void Function(String productId)? _onPurchaseSuccess;
   final Map<String, ProductDetails> _products = {};
   final Set<String> _active = {};
 
   @override
-  set onPurchaseSuccess(void Function(String productId) h) =>
-      _onPurchaseSuccess = h;
+  set onPurchaseSuccess(void Function(String productId) h) {
+    _onPurchaseSuccess = h;
+    // Replay anything that arrived before the handler was attached.
+    for (final id in _active) {
+      h(id);
+    }
+  }
+
+  @override
+  Stream<PurchaseUpdate> get updates => _updates.stream;
 
   @override
   Future<void> initialize() async {
+    if (_sub != null) return;
     final available = await _iap.isAvailable();
     if (!available) return;
     _sub = _iap.purchaseStream.listen(
       _onUpdate,
-      onError: (_) {},
+      onError: (Object e) => _updates.add(
+        PurchaseUpdate(
+          PurchaseUpdateKind.error,
+          IapProductIds.premiumLifetime,
+          detail: '$e',
+        ),
+      ),
       onDone: () => _sub?.cancel(),
     );
     await _loadFromStore();
@@ -45,14 +61,16 @@ class _MobileIapService implements IapService {
   Future<List<IapProduct>> loadProducts() async {
     if (_products.isEmpty) await _loadFromStore();
     return _products.values
-        .map((p) => IapProduct(
-              id: p.id,
-              title: p.title,
-              description: p.description,
-              price: p.price,
-              rawPrice: p.rawPrice,
-              currencyCode: p.currencyCode,
-            ))
+        .map(
+          (p) => IapProduct(
+            id: p.id,
+            title: p.title,
+            description: p.description,
+            price: p.price,
+            rawPrice: p.rawPrice,
+            currencyCode: p.currencyCode,
+          ),
+        )
         .toList()
       ..sort((a, b) => a.rawPrice.compareTo(b.rawPrice));
   }
@@ -61,9 +79,13 @@ class _MobileIapService implements IapService {
   Future<bool> buy(String productId) async {
     final details = _products[productId];
     if (details == null) return false;
-    return _iap.buyNonConsumable(
-      purchaseParam: PurchaseParam(productDetails: details),
-    );
+    try {
+      return await _iap.buyNonConsumable(
+        purchaseParam: PurchaseParam(productDetails: details),
+      );
+    } catch (_) {
+      return false;
+    }
   }
 
   @override
@@ -79,10 +101,31 @@ class _MobileIapService implements IapService {
         case PurchaseStatus.restored:
           _active.add(p.productID);
           _onPurchaseSuccess?.call(p.productID);
+          _updates.add(
+            PurchaseUpdate(
+              p.status == PurchaseStatus.purchased
+                  ? PurchaseUpdateKind.purchased
+                  : PurchaseUpdateKind.restored,
+              p.productID,
+            ),
+          );
+          break;
+        case PurchaseStatus.pending:
+          _updates.add(PurchaseUpdate(PurchaseUpdateKind.pending, p.productID));
+          break;
+        case PurchaseStatus.canceled:
+          _updates.add(
+            PurchaseUpdate(PurchaseUpdateKind.canceled, p.productID),
+          );
           break;
         case PurchaseStatus.error:
-        case PurchaseStatus.canceled:
-        case PurchaseStatus.pending:
+          _updates.add(
+            PurchaseUpdate(
+              PurchaseUpdateKind.error,
+              p.productID,
+              detail: p.error?.message,
+            ),
+          );
           break;
       }
       if (p.pendingCompletePurchase) {
@@ -97,6 +140,8 @@ class _DesktopIapService implements IapService {
   Future<void> initialize() async {}
   @override
   set onPurchaseSuccess(void Function(String productId) _) {}
+  @override
+  Stream<PurchaseUpdate> get updates => const Stream.empty();
   @override
   Future<List<IapProduct>> loadProducts() async => const [];
   @override

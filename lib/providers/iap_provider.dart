@@ -43,3 +43,21 @@ final isPremiumProvider = Provider<bool>(
 final iapProductsProvider = FutureProvider<List<IapProduct>>(
   (ref) => ref.read(iapServiceProvider).loadProducts(),
 );
+
+/// Attach the entitlement handler FIRST, then start listening to the store.
+///
+/// The store replays unfinished transactions (an interrupted purchase, an
+/// Ask-to-Buy approval) the moment the purchase stream is listened to. When
+/// the handler was attached a frame later, such a purchase was completed but
+/// never saved, so a paying user stayed locked until they tapped Restore.
+Future<void> startPurchases(ProviderContainer container) async {
+  final iap = container.read(iapServiceProvider);
+  iap.onPurchaseSuccess = (productId) {
+    container.read(premiumProvider.notifier).activate(productId);
+  };
+  try {
+    await iap.initialize();
+  } catch (_) {
+    // Never block or crash launch on a store handshake.
+  }
+}

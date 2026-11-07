@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -7,21 +9,109 @@ import 'package:silver_suite/core/services/iap_service.dart';
 import 'package:silver_suite/core/utils/responsive.dart';
 import 'package:silver_suite/providers/iap_provider.dart';
 
+/// User-facing copy for every purchase outcome. Kept together so tests and
+/// the screen agree on wording.
+class PaywallCopy {
+  static const purchased = 'Premium is unlocked. Thank you!';
+  static const restored = 'Premium restored on this phone.';
+  static const pending =
+      'Waiting for approval. Premium unlocks as soon as the purchase is '
+      'approved.';
+  static const canceled = 'Purchase cancelled. You have not been charged.';
+  static const error =
+      "The purchase didn't go through. You have not been charged. "
+      'Please try again.';
+  static const storeUnavailable =
+      "Couldn't open the store. Check your internet connection and try again.";
+  static const nothingToRestore =
+      'No earlier purchase was found for this store account.';
+  static const restoring = 'Checking the store for an earlier purchase…';
+  static const priceUnavailable =
+      "The price couldn't be loaded. Check your internet connection and try "
+      'again.';
+}
+
 class PaywallScreen extends ConsumerStatefulWidget {
-  const PaywallScreen({super.key});
+  /// How long Restore waits for the store to report an earlier purchase.
+  final Duration restoreWait;
+
+  const PaywallScreen({
+    super.key,
+    this.restoreWait = const Duration(seconds: 6),
+  });
 
   @override
   ConsumerState<PaywallScreen> createState() => _PaywallScreenState();
 }
 
+enum _Tone { info, good, bad }
+
 class _PaywallScreenState extends ConsumerState<PaywallScreen> {
   String _selected = IapProductIds.premiumLifetime;
   bool _busy = false;
+  bool _restoring = false;
+  String? _status;
+  _Tone _tone = _Tone.info;
+  StreamSubscription<PurchaseUpdate>? _sub;
+  Completer<bool>? _restoreWaiter;
+
+  @override
+  void initState() {
+    super.initState();
+    _sub = ref.read(iapServiceProvider).updates.listen(_onUpdate);
+  }
+
+  @override
+  void dispose() {
+    _sub?.cancel();
+    super.dispose();
+  }
+
+  void _say(String msg, _Tone tone) {
+    if (!mounted) return;
+    setState(() {
+      _status = msg;
+      _tone = tone;
+    });
+  }
+
+  void _onUpdate(PurchaseUpdate u) {
+    if (!mounted) return;
+    if (u.unlocks) {
+      _restoreWaiter?.complete(true);
+      _restoreWaiter = null;
+    }
+    // A restore reports its own result once the wait is over.
+    if (_restoring && u.kind == PurchaseUpdateKind.restored) return;
+    setState(() => _busy = false);
+    switch (u.kind) {
+      case PurchaseUpdateKind.purchased:
+        HapticFeedback.mediumImpact();
+        _say(PaywallCopy.purchased, _Tone.good);
+      case PurchaseUpdateKind.restored:
+        _say(PaywallCopy.restored, _Tone.good);
+      case PurchaseUpdateKind.pending:
+        _say(PaywallCopy.pending, _Tone.info);
+      case PurchaseUpdateKind.canceled:
+        _say(PaywallCopy.canceled, _Tone.info);
+      case PurchaseUpdateKind.error:
+        _say(PaywallCopy.error, _Tone.bad);
+    }
+  }
+
+  IapProduct? _lifetime(List<IapProduct> products) {
+    for (final p in products) {
+      if (p.id == IapProductIds.premiumLifetime) return p;
+    }
+    return null;
+  }
 
   @override
   Widget build(BuildContext context) {
     final premium = ref.watch(premiumProvider);
     final productsAsync = ref.watch(iapProductsProvider);
+    final product = _lifetime(productsAsync.value ?? const []);
+    final canBuy = product != null && !_busy && !_restoring;
 
     return Scaffold(
       body: SafeArea(
@@ -37,26 +127,30 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
               Align(
                 alignment: Alignment.topRight,
                 child: IconButton(
+                  tooltip: 'Close',
                   icon: const Icon(Icons.close, size: 30),
                   onPressed: () => Navigator.of(context).maybePop(),
                 ),
               ),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 4,
-                ),
-                decoration: BoxDecoration(
-                  color: AppTheme.blue.withValues(alpha: 0.14),
-                  borderRadius: BorderRadius.circular(999),
-                ),
-                child: const Text(
-                  'PREMIUM',
-                  style: TextStyle(
-                    fontSize: 12,
-                    letterSpacing: 1.6,
-                    fontWeight: FontWeight.w900,
-                    color: AppTheme.blue,
+              Align(
+                alignment: Alignment.centerLeft,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppTheme.blue.withValues(alpha: 0.14),
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: const Text(
+                    'PREMIUM',
+                    style: TextStyle(
+                      fontSize: 12,
+                      letterSpacing: 1.6,
+                      fontWeight: FontWeight.w900,
+                      color: AppTheme.blue,
+                    ),
                   ),
                 ),
               ),
@@ -76,32 +170,34 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
               ),
               const SizedBox(height: 22),
               if (premium.hasLifetime)
-                _DoneCard(msg: 'Premium is active. Thank you.')
+                const _DoneCard(msg: 'Premium is active. Thank you.')
               else if (premium.isTrialActive)
                 _DoneCard(
                   msg:
                       'Trial active: ${premium.trialDaysRemaining} day${premium.trialDaysRemaining == 1 ? '' : 's'} left.',
                 ),
+              if (_status != null) ...[
+                _StatusCard(message: _status!, tone: _tone),
+                const SizedBox(height: 16),
+              ],
               if (!premium.hasLifetime) ...[
                 const _PerksList(),
                 const SizedBox(height: 18),
                 productsAsync.when(
-                  data: (products) => _ProductPicker(
-                    products: products,
-                    selected: _selected,
-                    onSelect: (id) => setState(() => _selected = id),
-                  ),
+                  data: (products) => product == null
+                      ? _PriceUnavailable(onRetry: _retryPrices)
+                      : _ProductPicker(
+                          products: [product],
+                          selected: _selected,
+                          onSelect: (id) => setState(() => _selected = id),
+                        ),
                   loading: () => const Padding(
                     padding: EdgeInsets.symmetric(vertical: 40),
                     child: Center(
                       child: CircularProgressIndicator(color: AppTheme.blue),
                     ),
                   ),
-                  error: (_, _) => _ProductPicker(
-                    products: _fallbackProducts,
-                    selected: _selected,
-                    onSelect: (id) => setState(() => _selected = id),
-                  ),
+                  error: (_, _) => _PriceUnavailable(onRetry: _retryPrices),
                 ),
                 const SizedBox(height: 18),
                 SizedBox(
@@ -114,7 +210,7 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
                         borderRadius: BorderRadius.circular(18),
                       ),
                     ),
-                    onPressed: _busy ? null : () => _handleBuy(_selected),
+                    onPressed: canBuy ? () => _handleBuy(_selected) : null,
                     child: _busy
                         ? const SizedBox(
                             height: 22,
@@ -124,9 +220,12 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
                               strokeWidth: 2.4,
                             ),
                           )
-                        : const Text(
-                            'Continue',
-                            style: TextStyle(
+                        : Text(
+                            product == null
+                                ? 'Continue'
+                                : 'Continue: ${product.price}',
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
                               fontSize: 20,
                               fontWeight: FontWeight.w900,
                             ),
@@ -136,19 +235,34 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
                 const SizedBox(height: 10),
                 Center(
                   child: TextButton(
-                    onPressed: _handleRestore,
+                    onPressed: _restoring || _busy ? null : _handleRestore,
+                    style: TextButton.styleFrom(
+                      minimumSize: const Size(48, 48),
+                    ),
                     child: const Text(
                       'Restore purchases',
                       style: TextStyle(
                         fontWeight: FontWeight.w700,
-                        fontSize: 15,
+                        fontSize: 16,
                       ),
                     ),
                   ),
                 ),
                 const SizedBox(height: 8),
                 const _FinePrint(),
-              ],
+              ] else
+                Center(
+                  child: TextButton(
+                    onPressed: _restoring ? null : _handleRestore,
+                    child: const Text(
+                      'Restore purchases',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w700,
+                        fontSize: 16,
+                      ),
+                    ),
+                  ),
+                ),
             ],
           ),
         ),
@@ -156,38 +270,127 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
     );
   }
 
+  void _retryPrices() {
+    ref.invalidate(iapProductsProvider);
+  }
+
   Future<void> _handleBuy(String productId) async {
-    setState(() => _busy = true);
+    setState(() {
+      _busy = true;
+      _status = null;
+    });
     HapticFeedback.mediumImpact();
     final ok = await ref.read(iapServiceProvider).buy(productId);
     if (!mounted) return;
-    setState(() => _busy = false);
     if (!ok) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Couldn't start checkout. Try again.")),
-      );
+      setState(() => _busy = false);
+      _say(PaywallCopy.storeUnavailable, _Tone.bad);
     }
+    // Otherwise the store sheet is open; the result arrives via updates.
   }
 
   Future<void> _handleRestore() async {
     HapticFeedback.selectionClick();
-    await ref.read(iapServiceProvider).restore();
+    final waiter = Completer<bool>();
+    _restoreWaiter = waiter;
+    setState(() => _restoring = true);
+    _say(PaywallCopy.restoring, _Tone.info);
+    try {
+      await ref.read(iapServiceProvider).restore();
+    } catch (_) {
+      // Reported below as "nothing found" unless the store says otherwise.
+    }
+    final found = await waiter.future.timeout(
+      widget.restoreWait,
+      onTimeout: () => false,
+    );
+    _restoreWaiter = null;
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Restored purchases (if any).')),
+    setState(() => _restoring = false);
+    final unlocked = found || ref.read(premiumProvider).hasLifetime;
+    _say(
+      unlocked ? PaywallCopy.restored : PaywallCopy.nothingToRestore,
+      unlocked ? _Tone.good : _Tone.info,
     );
   }
+}
 
-  static const _fallbackProducts = <IapProduct>[
-    IapProduct(
-      id: IapProductIds.premiumLifetime,
-      title: 'Silver+ Lifetime',
-      description: 'One payment after the 7-day trial. Keep forever.',
-      price: r'$29.99',
-      rawPrice: 29.99,
-      currencyCode: 'USD',
-    ),
-  ];
+class _StatusCard extends StatelessWidget {
+  final String message;
+  final _Tone tone;
+  const _StatusCard({required this.message, required this.tone});
+
+  @override
+  Widget build(BuildContext context) {
+    final color = switch (tone) {
+      _Tone.good => AppTheme.green,
+      _Tone.bad => AppTheme.red,
+      _Tone.info => AppTheme.blue,
+    };
+    final icon = switch (tone) {
+      _Tone.good => Icons.check_circle_rounded,
+      _Tone.bad => Icons.error_outline_rounded,
+      _Tone.info => Icons.info_outline_rounded,
+    };
+    return Semantics(
+      liveRegion: true,
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: color.withValues(alpha: 0.10),
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: color.withValues(alpha: 0.5), width: 2),
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(icon, color: color, size: 28),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                message,
+                style: Theme.of(
+                  context,
+                ).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w700),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _PriceUnavailable extends StatelessWidget {
+  final VoidCallback onRetry;
+  const _PriceUnavailable({required this.onRetry});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: AppTheme.outline),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            PaywallCopy.priceUnavailable,
+            style: Theme.of(context).textTheme.bodyLarge,
+          ),
+          const SizedBox(height: 10),
+          OutlinedButton.icon(
+            onPressed: onRetry,
+            style: OutlinedButton.styleFrom(minimumSize: const Size(48, 48)),
+            icon: const Icon(Icons.refresh),
+            label: const Text('Try again', style: TextStyle(fontSize: 16)),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class _PerksList extends StatelessWidget {
@@ -275,19 +478,11 @@ class _ProductPicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final order = <String>[IapProductIds.premiumLifetime];
-    final sorted = [
-      for (final id in order)
-        products.firstWhere(
-          (p) => p.id == id,
-          orElse: () => _PaywallScreenState._fallbackProducts.firstWhere(
-            (p) => p.id == id,
-          ),
-        ),
-    ];
+    // Only store-loaded products are shown, so the price is always the
+    // store-localized one (no hard-coded fallback price).
     return Column(
       children: [
-        for (final p in sorted)
+        for (final p in products)
           Padding(
             padding: const EdgeInsets.only(bottom: 10),
             child: _ProductTile(
@@ -359,17 +554,18 @@ class _ProductTile extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
+                    // Wrap, not Row: at large text the badge moves to its
+                    // own line instead of overflowing.
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 4,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
-                        Flexible(
-                          child: Text(
-                            product.title,
-                            style: Theme.of(context).textTheme.titleLarge,
-                            overflow: TextOverflow.ellipsis,
-                          ),
+                        Text(
+                          product.title,
+                          style: Theme.of(context).textTheme.titleLarge,
                         ),
-                        if (badge != null) ...[
-                          const SizedBox(width: 8),
+                        if (badge != null)
                           Container(
                             padding: const EdgeInsets.symmetric(
                               horizontal: 8,
@@ -389,7 +585,6 @@ class _ProductTile extends StatelessWidget {
                               ),
                             ),
                           ),
-                        ],
                       ],
                     ),
                     const SizedBox(height: 2),
@@ -397,15 +592,16 @@ class _ProductTile extends StatelessWidget {
                       product.description,
                       style: Theme.of(context).textTheme.bodyMedium,
                     ),
+                    const SizedBox(height: 6),
+                    // Store-localized price, straight from the store.
+                    Text(
+                      product.price,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w900,
+                        fontSize: 22,
+                      ),
+                    ),
                   ],
-                ),
-              ),
-              const SizedBox(width: 10),
-              Text(
-                product.price,
-                style: const TextStyle(
-                  fontWeight: FontWeight.w900,
-                  fontSize: 20,
                 ),
               ),
             ],

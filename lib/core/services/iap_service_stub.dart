@@ -8,6 +8,8 @@ class _StubIapService implements IapService {
   @override
   set onPurchaseSuccess(void Function(String productId) _) {}
   @override
+  Stream<PurchaseUpdate> get updates => const Stream.empty();
+  @override
   Future<List<IapProduct>> loadProducts() async => const [];
   @override
   Future<bool> buy(String productId) async => false;

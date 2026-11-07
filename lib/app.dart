@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:silver_suite/core/constants/theme.dart';
 import 'package:silver_suite/core/models/settings.dart';
-import 'package:silver_suite/providers/iap_provider.dart';
 import 'package:silver_suite/providers/navigation_provider.dart';
 import 'package:silver_suite/providers/settings_provider.dart';
 import 'package:silver_suite/screens/contacts_screen.dart';
@@ -18,16 +17,8 @@ class SilverSuiteApp extends ConsumerStatefulWidget {
 }
 
 class _SilverSuiteAppState extends ConsumerState<SilverSuiteApp> {
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final iap = ref.read(iapServiceProvider);
-      iap.onPurchaseSuccess = (productId) {
-        ref.read(premiumProvider.notifier).activate(productId);
-      };
-    });
-  }
+  // The purchase handler is attached in main() via startPurchases(), before
+  // the store stream is listened to (it used to be set here, a frame late).
 
   @override
   Widget build(BuildContext context) {

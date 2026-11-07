@@ -20,17 +20,19 @@ Future<void> main() async {
   final prefs = await SharedPreferences.getInstance();
   final storage = StorageService(prefs);
 
-  final iap = IapService();
+  final container = ProviderContainer(
+    overrides: [
+      storageServiceProvider.overrideWithValue(storage),
+      iapServiceProvider.overrideWithValue(IapService()),
+    ],
+  );
 
-  // never block launch — the store handshake is fire-and-forget
-  iap.initialize().catchError((_) {});
+  // Handler first, then the store stream. Not awaited: never block launch.
+  startPurchases(container);
 
   runApp(
-    ProviderScope(
-      overrides: [
-        storageServiceProvider.overrideWithValue(storage),
-        iapServiceProvider.overrideWithValue(iap),
-      ],
+    UncontrolledProviderScope(
+      container: container,
       child: const SilverSuiteApp(),
     ),
   );
