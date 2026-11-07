@@ -1,9 +1,7 @@
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:silver_suite/app.dart';
-import 'package:silver_suite/core/services/ad_service.dart';
 import 'package:silver_suite/core/services/iap_service.dart';
 import 'package:silver_suite/core/services/storage_service.dart';
 import 'package:silver_suite/providers/iap_provider.dart';
@@ -24,15 +22,6 @@ class _FakeIap implements IapService {
   bool isActive(String productId) => false;
 }
 
-class _FakeAd implements AdService {
-  @override
-  Future<void> initialize() async {}
-  @override
-  Widget bannerWidget() => const SizedBox.shrink();
-  @override
-  Future<void> showInterstitial() async {}
-}
-
 void main() {
   testWidgets('App boots and shows Tools grid', (tester) async {
     SharedPreferences.setMockInitialValues({});
@@ -44,7 +33,6 @@ void main() {
         overrides: [
           storageServiceProvider.overrideWithValue(storage),
           iapServiceProvider.overrideWithValue(_FakeIap()),
-          adServiceProvider.overrideWithValue(_FakeAd()),
         ],
         child: const SilverSuiteApp(),
       ),

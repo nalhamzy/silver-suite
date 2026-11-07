@@ -116,7 +116,7 @@ class ContactsScreen extends ConsumerWidget {
       builder: (ctx) => AlertDialog(
         title: const Text('Contact limit reached'),
         content: const Text(
-          'The free version keeps 3 favorite contacts. Silver+ unlocks '
+          'The free version keeps 3 favorite contacts. Premium unlocks '
           'unlimited family, doctor, and emergency contacts.',
         ),
         actions: [
@@ -132,7 +132,7 @@ class ContactsScreen extends ConsumerWidget {
                 context,
               ).push(MaterialPageRoute(builder: (_) => const PaywallScreen()));
             },
-            child: const Text('See Silver+'),
+            child: const Text('See Premium'),
           ),
         ],
       ),

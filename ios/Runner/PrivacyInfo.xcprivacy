@@ -31,42 +31,12 @@
 				<string>C617.1</string>
 			</array>
 		</dict>
-		<!-- google_mobile_ads reads system boot time for ad fraud detection -->
-		<dict>
-			<key>NSPrivacyAccessedAPIType</key>
-			<string>NSPrivacyAccessedAPICategorySystemBootTime</string>
-			<key>NSPrivacyAccessedAPITypeReasons</key>
-			<array>
-				<string>35F9.1</string>
-			</array>
-		</dict>
-		<!-- google_mobile_ads uses disk space APIs -->
-		<dict>
-			<key>NSPrivacyAccessedAPIType</key>
-			<string>NSPrivacyAccessedAPICategoryDiskSpace</string>
-			<key>NSPrivacyAccessedAPITypeReasons</key>
-			<array>
-				<string>E174.1</string>
-			</array>
-		</dict>
 	</array>
 
-	<!-- Collected data types -->
+	<!-- Collected data types: none. No ads, analytics or accounts since 1.1.0;
+	     everything stays on the device. -->
 	<key>NSPrivacyCollectedDataTypes</key>
 	<array>
-		<!-- AdMob may collect device ID for non-personalized ads -->
-		<dict>
-			<key>NSPrivacyCollectedDataType</key>
-			<string>NSPrivacyCollectedDataTypeDeviceID</string>
-			<key>NSPrivacyCollectedDataTypeLinked</key>
-			<false/>
-			<key>NSPrivacyCollectedDataTypeTracking</key>
-			<false/>
-			<key>NSPrivacyCollectedDataTypePurposes</key>
-			<array>
-				<string>NSPrivacyCollectedDataTypePurposeThirdPartyAdvertising</string>
-			</array>
-		</dict>
 	</array>
 </dict>
 </plist>

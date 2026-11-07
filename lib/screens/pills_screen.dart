@@ -143,8 +143,8 @@ class PillsScreen extends ConsumerWidget {
       builder: (ctx) => AlertDialog(
         title: const Text('Medication limit reached'),
         content: const Text(
-          'The free version keeps 3 medications. Silver+ unlocks unlimited '
-          'medications, removes ads, and keeps everything local on this phone.',
+          'The free version keeps 3 medications. Premium unlocks unlimited '
+          'medications and reminders, and keeps everything on this phone.',
         ),
         actions: [
           TextButton(
@@ -159,7 +159,7 @@ class PillsScreen extends ConsumerWidget {
                 context,
               ).push(MaterialPageRoute(builder: (_) => const PaywallScreen()));
             },
-            child: const Text('See Silver+'),
+            child: const Text('See Premium'),
           ),
         ],
       ),

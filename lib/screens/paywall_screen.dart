@@ -20,7 +20,6 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final hideAds = ref.watch(hideAdsProvider);
     final premium = ref.watch(premiumProvider);
     final productsAsync = ref.watch(iapProductsProvider);
 
@@ -52,7 +51,7 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
                   borderRadius: BorderRadius.circular(999),
                 ),
                 child: const Text(
-                  'SILVER+',
+                  'PREMIUM',
                   style: TextStyle(
                     fontSize: 12,
                     letterSpacing: 1.6,
@@ -65,26 +64,24 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
               Text(
                 premium.isTrialActive
                     ? 'Your 7-day trial is active.'
-                    : 'Unlock everything forever.',
+                    : 'Unlock Premium forever.',
                 style: Theme.of(context).textTheme.displayMedium,
               ),
               const SizedBox(height: 10),
               Text(
                 premium.isTrialActive
-                    ? '${premium.trialDaysRemaining} day${premium.trialDaysRemaining == 1 ? '' : 's'} left, then one payment keeps Silver+ forever. No subscription.'
-                    : 'One payment, no subscription. Keeps the people you call and the pills you take at your fingertips.',
+                    ? '${premium.trialDaysRemaining} day${premium.trialDaysRemaining == 1 ? '' : 's'} left. After that, one payment keeps Premium forever. No subscription.'
+                    : 'One payment, no subscription. Keep every medication, contact and note you need.',
                 style: Theme.of(context).textTheme.bodyLarge,
               ),
               const SizedBox(height: 22),
               if (premium.hasLifetime)
-                _DoneCard(msg: 'Silver+ lifetime active. Thank you.')
+                _DoneCard(msg: 'Premium is active. Thank you.')
               else if (premium.isTrialActive)
                 _DoneCard(
                   msg:
                       'Trial active: ${premium.trialDaysRemaining} day${premium.trialDaysRemaining == 1 ? '' : 's'} left.',
-                )
-              else if (hideAds)
-                _DoneCard(msg: 'Ads removed. Upgrade for unlimited features.'),
+                ),
               if (!premium.hasLifetime) ...[
                 const _PerksList(),
                 const SizedBox(height: 18),
@@ -195,26 +192,38 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
 
 class _PerksList extends StatelessWidget {
   const _PerksList();
+
+  /// Only what the purchase really changes. SOS, reminders, the flashlight,
+  /// the magnifier and the calculator stay free for everyone.
+  static const _perks = <(IconData, String, String)>[
+    (
+      Icons.medication_liquid_rounded,
+      'Unlimited medications',
+      'Each one with its own reminders. The free version keeps 3.',
+    ),
+    (
+      Icons.contacts_rounded,
+      'Unlimited contacts',
+      'Every family member, doctor and neighbour. The free version keeps 3.',
+    ),
+    (
+      Icons.edit_note_rounded,
+      'Unlimited notes',
+      'Write as much as you need. The free version keeps 5.',
+    ),
+    (
+      Icons.verified_rounded,
+      'Pay once',
+      'No subscription. Restore it on the same store account.',
+    ),
+  ];
+
   @override
   Widget build(BuildContext context) {
-    const perks = [
-      ('ðŸš«', 'No ads, ever', 'A calm screen when you\'re tired or stressed.'),
-      ('ðŸ’Š', 'Unlimited pills', 'Track every medication. No caps.'),
-      ('ðŸ“ž', 'Unlimited contacts', 'Every family member + every doctor.'),
-      (
-        'ðŸ“',
-        'Unlimited notes',
-        'Write as much as you need, as large as you need.',
-      ),
-      (
-        'ðŸ”',
-        'Privacy forever',
-        'No trackers. No accounts. Data stays on this device.',
-      ),
-    ];
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        for (final p in perks)
+        for (final p in _perks)
           Padding(
             padding: const EdgeInsets.only(bottom: 14),
             child: Row(
@@ -228,7 +237,7 @@ class _PerksList extends StatelessWidget {
                     borderRadius: BorderRadius.circular(12),
                   ),
                   alignment: Alignment.center,
-                  child: Icon(_iconFor(p.$2), color: AppTheme.blue, size: 24),
+                  child: Icon(p.$1, color: AppTheme.blue, size: 24),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -244,19 +253,13 @@ class _PerksList extends StatelessWidget {
               ],
             ),
           ),
+        Text(
+          'Free for everyone: SOS, pill reminders, flashlight, magnifier '
+          'and calculator.',
+          style: Theme.of(context).textTheme.bodyMedium,
+        ),
       ],
     );
-  }
-
-  IconData _iconFor(String title) {
-    return switch (title) {
-      'No ads, ever' => Icons.block_rounded,
-      'Unlimited pills' => Icons.medication_liquid_rounded,
-      'Unlimited contacts' => Icons.contacts_rounded,
-      'Unlimited notes' => Icons.edit_note_rounded,
-      'Privacy forever' => Icons.lock_rounded,
-      _ => Icons.check_circle_rounded,
-    };
   }
 }
 
@@ -420,7 +423,7 @@ class _FinePrint extends StatelessWidget {
     return const Padding(
       padding: EdgeInsets.symmetric(horizontal: 4, vertical: 4),
       child: Text(
-        'Your trial is stored on this device. Silver+ Lifetime is a one-time '
+        'Your trial is stored on this device. Premium is a one-time '
         'purchase processed by the App Store or Google Play. Restore anytime '
         'on any device signed in to the same store account.',
         textAlign: TextAlign.center,

@@ -92,8 +92,8 @@ class NotesScreen extends ConsumerWidget {
       builder: (ctx) => AlertDialog(
         title: const Text('Note limit reached'),
         content: const Text(
-          'The free version keeps 5 large-text notes. Silver+ unlocks '
-          'unlimited notes, removes ads, and keeps your data on this device.',
+          'The free version keeps 5 large-text notes. Premium unlocks '
+          'unlimited notes and keeps your data on this device.',
         ),
         actions: [
           TextButton(
@@ -108,7 +108,7 @@ class NotesScreen extends ConsumerWidget {
                 context,
               ).push(MaterialPageRoute(builder: (_) => const PaywallScreen()));
             },
-            child: const Text('See Silver+'),
+            child: const Text('See Premium'),
           ),
         ],
       ),

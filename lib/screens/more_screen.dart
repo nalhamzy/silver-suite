@@ -21,7 +21,6 @@ class MoreScreen extends ConsumerWidget {
     final settings = ref.watch(settingsProvider);
     final s = ref.read(settingsProvider.notifier);
     final premium = ref.watch(premiumProvider);
-    final hideAds = ref.watch(hideAdsProvider);
 
     return SafeArea(
       child: ResponsiveContentBox(
@@ -48,7 +47,7 @@ class MoreScreen extends ConsumerWidget {
               style: Theme.of(context).textTheme.headlineMedium,
             ),
             const SizedBox(height: 18),
-            _PremiumBanner(premium: premium, hideAds: hideAds),
+            _PremiumBanner(premium: premium),
             const SizedBox(height: 18),
             BigRowCard(
               title: 'Flashlight',
@@ -207,24 +206,21 @@ class MoreScreen extends ConsumerWidget {
 
 class _PremiumBanner extends StatelessWidget {
   final PremiumState premium;
-  final bool hideAds;
-  const _PremiumBanner({required this.premium, required this.hideAds});
+  const _PremiumBanner({required this.premium});
 
   @override
   Widget build(BuildContext context) {
     final active = premium.isPremium;
     final title = premium.hasLifetime
-        ? 'Silver+ lifetime active'
+        ? 'Premium is active'
         : (premium.isTrialActive
               ? 'Trial: ${premium.trialDaysRemaining} day${premium.trialDaysRemaining == 1 ? '' : 's'} left'
-              : (hideAds ? 'Ads removed. Unlock forever' : 'Unlock Silver+'));
+              : 'Unlock Premium');
     final subtitle = premium.hasLifetime
-        ? 'Thank you for supporting a calm, ad-free app.'
+        ? 'Thank you for supporting a calm app.'
         : (premium.isTrialActive
               ? 'Enjoy everything now. Pay once after the trial to keep it forever.'
-              : (hideAds
-                    ? 'Unlock unlimited pills, contacts, and notes.'
-                    : '7-day trial, then one lifetime purchase. No subscription.'));
+              : 'Unlimited medications, contacts and notes. One purchase, no subscription.');
     return Material(
       color: Colors.transparent,
       child: InkWell(

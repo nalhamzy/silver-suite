@@ -5,7 +5,6 @@ import 'package:silver_suite/core/models/settings.dart';
 import 'package:silver_suite/providers/iap_provider.dart';
 import 'package:silver_suite/providers/navigation_provider.dart';
 import 'package:silver_suite/providers/settings_provider.dart';
-import 'package:silver_suite/widgets/ad_banner_widget.dart';
 import 'package:silver_suite/screens/contacts_screen.dart';
 import 'package:silver_suite/screens/home_screen.dart';
 import 'package:silver_suite/screens/more_screen.dart';
@@ -53,18 +52,9 @@ class _AppShell extends ConsumerWidget {
     return Scaffold(
       body: AnimatedSwitcher(
         duration: const Duration(milliseconds: 240),
-        child: KeyedSubtree(
-          key: ValueKey(tab),
-          child: _screenFor(tab),
-        ),
+        child: KeyedSubtree(key: ValueKey(tab), child: _screenFor(tab)),
       ),
-      bottomNavigationBar: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: const [
-          AdBannerWidget(),
-          _BottomNav(),
-        ],
-      ),
+      bottomNavigationBar: const _BottomNav(),
     );
   }
 
@@ -127,8 +117,7 @@ class _BottomNav extends ConsumerWidget {
               icon: Icons.phone_rounded,
               label: 'Call',
               selected: tab == AppTab.contacts,
-              onTap: () =>
-                  ref.read(tabProvider.notifier).go(AppTab.contacts),
+              onTap: () => ref.read(tabProvider.notifier).go(AppTab.contacts),
             ),
             _Item(
               icon: Icons.apps_rounded,
@@ -160,8 +149,8 @@ class _Item extends StatelessWidget {
     final color = selected
         ? AppTheme.blue
         : (Theme.of(context).brightness == Brightness.dark
-            ? const Color(0xFFB2B8C4)
-            : AppTheme.mute);
+              ? const Color(0xFFB2B8C4)
+              : AppTheme.mute);
     return Expanded(
       child: InkWell(
         onTap: onTap,

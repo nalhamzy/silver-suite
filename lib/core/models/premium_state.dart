@@ -2,19 +2,21 @@ import 'dart:convert';
 import 'package:equatable/equatable.dart';
 import 'package:silver_suite/core/constants/iap_ids.dart';
 
+/// Local entitlement state: a 7-day on-device trial, then the one lifetime
+/// purchase. Premium unlocks more than 3 medications, 3 contacts and 5 notes.
+/// (Older saved state may carry an `adsRemoved` key; it is ignored. The app
+/// shows no ads since 1.1.0.)
 class PremiumState extends Equatable {
   static const trialLength = Duration(days: 7);
 
   final String? activeProductId;
   final DateTime? activatedAt;
   final DateTime? trialStartedAt;
-  final bool adsRemoved;
 
   const PremiumState({
     this.activeProductId,
     this.activatedAt,
     this.trialStartedAt,
-    this.adsRemoved = false,
   });
 
   bool get hasLifetime =>
@@ -37,26 +39,20 @@ class PremiumState extends Equatable {
 
   bool get isPremium => hasLifetime || isTrialActive;
 
-  /// Ads are hidden during the trial and forever after lifetime purchase.
-  bool get hideAds => adsRemoved || isPremium;
-
   PremiumState copyWith({
     String? activeProductId,
     DateTime? activatedAt,
     DateTime? trialStartedAt,
-    bool? adsRemoved,
   }) => PremiumState(
     activeProductId: activeProductId ?? this.activeProductId,
     activatedAt: activatedAt ?? this.activatedAt,
     trialStartedAt: trialStartedAt ?? this.trialStartedAt,
-    adsRemoved: adsRemoved ?? this.adsRemoved,
   );
 
   Map<String, dynamic> toJson() => {
     'activeProductId': activeProductId,
     'activatedAt': activatedAt?.toIso8601String(),
     'trialStartedAt': trialStartedAt?.toIso8601String(),
-    'adsRemoved': adsRemoved,
   };
 
   factory PremiumState.fromJson(Map<String, dynamic> j) => PremiumState(
@@ -67,7 +63,6 @@ class PremiumState extends Equatable {
     trialStartedAt: j['trialStartedAt'] == null
         ? null
         : DateTime.tryParse(j['trialStartedAt'] as String),
-    adsRemoved: j['adsRemoved'] as bool? ?? false,
   );
 
   String encode() => jsonEncode(toJson());
@@ -75,10 +70,5 @@ class PremiumState extends Equatable {
       PremiumState.fromJson(jsonDecode(raw) as Map<String, dynamic>);
 
   @override
-  List<Object?> get props => [
-    activeProductId,
-    activatedAt,
-    trialStartedAt,
-    adsRemoved,
-  ];
+  List<Object?> get props => [activeProductId, activatedAt, trialStartedAt];
 }
