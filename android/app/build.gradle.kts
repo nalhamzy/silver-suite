@@ -31,7 +31,9 @@ android {
     defaultConfig {
         applicationId = "com.idealai.silversuite"
         minSdk = flutter.minSdkVersion
-        targetSdk = flutter.targetSdkVersion
+        // Play requires API 36 for updates from 2026-08-31. Explicit so a
+        // Flutter default change can't silently lower it (3.41.1 also says 36).
+        targetSdk = 36
         versionCode = flutter.versionCode
         versionName = flutter.versionName
     }
