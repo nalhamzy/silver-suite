@@ -20,7 +20,8 @@ Future<StorageService> _storage() async {
 }
 
 Future<void> _pumpPaywall(WidgetTester tester, FakeIap iap) async {
-  tester.view.physicalSize = const Size(1080, 7200); // 360x2400: whole list built
+  // 360x2400 logical, so the whole paywall list is built.
+  tester.view.physicalSize = const Size(1080, 7200);
   tester.view.devicePixelRatio = 3.0;
   addTearDown(tester.view.reset);
   final storage = await _storage();
@@ -159,7 +160,7 @@ void main() {
       );
       addTearDown(container.dispose);
       await startPurchases(container);
-      tester.view.physicalSize = const Size(1080, 7200); // 360x2400: whole list built
+      tester.view.physicalSize = const Size(1080, 7200);
       tester.view.devicePixelRatio = 3.0;
       addTearDown(tester.view.reset);
       await tester.pumpWidget(

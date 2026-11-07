@@ -25,6 +25,7 @@ class _SilverSuiteAppState extends ConsumerState<SilverSuiteApp> {
     final settings = ref.watch(settingsProvider);
     return MaterialApp(
       title: 'Silver Suite',
+      navigatorKey: appNavigatorKey,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(settings.textScale.factor),
       darkTheme: AppTheme.dark(settings.textScale.factor),
