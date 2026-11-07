@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:silver_suite/core/models/pill.dart';
+import 'package:silver_suite/core/review/review_prompt.dart';
 import 'package:silver_suite/providers/reminders_provider.dart';
 import 'package:silver_suite/providers/storage_provider.dart';
 
@@ -53,6 +54,9 @@ class PillLogsNotifier extends Notifier<List<PillLog>> {
     );
     state = [log, ...state];
     await ref.read(storageServiceProvider).savePillLogs(state);
+    // Maybe ask for a store rating (5th dose or a 7-day streak, at most
+    // once per 120 days). Not awaited: never slows down the tap.
+    ref.read(reviewPrompterProvider).onDoseLogged(state);
   }
 
   Future<void> undoToday(String pillId, String timeOfDay) async {

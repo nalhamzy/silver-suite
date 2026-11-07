@@ -13,6 +13,7 @@ class StorageService {
   static const _kNotes = 'ss_notes';
   static const _kSettings = 'ss_settings';
   static const _kPremium = 'ss_premium';
+  static const _kReviewAskedAt = 'ss_review_asked_at';
 
   final SharedPreferences _prefs;
   StorageService(this._prefs);
@@ -71,6 +72,15 @@ class StorageService {
 
   Future<void> savePremium(PremiumState p) =>
       _prefs.setString(_kPremium, p.encode());
+
+  // in-app review prompt (at most once per 120 days)
+  DateTime? loadReviewAskedAt() {
+    final raw = _prefs.getString(_kReviewAskedAt);
+    return raw == null ? null : DateTime.tryParse(raw);
+  }
+
+  Future<void> saveReviewAskedAt(DateTime at) =>
+      _prefs.setString(_kReviewAskedAt, at.toIso8601String());
 
   // helpers
   List<T> _decodeList<T>(
