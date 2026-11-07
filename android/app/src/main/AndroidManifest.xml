@@ -15,6 +15,12 @@
          restart. Inexact alarms only: no SCHEDULE_EXACT_ALARM / USE_EXACT_ALARM. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+    <!-- The camera plugin (magnifier) merges RECORD_AUDIO, legacy storage and a
+         required camera.any feature. The magnifier never records sound or
+         saves files, and the app works without a camera. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" tools:node="remove"/>
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" tools:node="remove"/>
+    <uses-feature android:name="android.hardware.camera.any" android:required="false" tools:node="replace"/>
     <uses-feature android:name="android.hardware.camera" android:required="false"/>
     <uses-feature android:name="android.hardware.camera.flash" android:required="false"/>
     <application

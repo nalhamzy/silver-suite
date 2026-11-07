@@ -59,7 +59,7 @@ class MoreScreen extends ConsumerWidget {
             const SizedBox(height: 12),
             BigRowCard(
               title: 'Magnifier',
-              subtitle: 'Big, bold, high-contrast text',
+              subtitle: 'Zoom in on small print',
               icon: Icons.search,
               color: AppTheme.indigo,
               onTap: () => _push(context, const MagnifierScreen()),

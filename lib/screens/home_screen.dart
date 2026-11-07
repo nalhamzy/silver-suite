@@ -92,7 +92,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 ),
                 BigActionCard(
                   title: 'Magnifier',
-                  subtitle: 'Big text & zoom',
+                  subtitle: 'Camera zoom & light',
                   icon: Icons.search,
                   gradient: AppTheme.indigoGradient,
                   onTap: () => _push(const MagnifierScreen()),

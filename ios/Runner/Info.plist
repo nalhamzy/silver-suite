@@ -60,7 +60,9 @@
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
 	<key>NSCameraUsageDescription</key>
-	<string>Silver Suite uses the camera only to control the flashlight/torch.</string>
+	<string>Silver Suite uses the camera for the magnifier, so you can zoom in on small print such as labels and menus, and for the flashlight. Nothing is recorded or saved.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Silver Suite does not record sound. The magnifier uses only the camera picture, with the microphone turned off.</string>
 	<key>LSApplicationQueriesSchemes</key>
 	<array>
 		<string>tel</string>
