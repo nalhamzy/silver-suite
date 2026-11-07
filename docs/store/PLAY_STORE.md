@@ -1,97 +1,82 @@
-# Google Play Listing — Silver Suite
+# Google Play Listing - Silver Suite (v1.1.0)
+
+Source: portfolio/upgrade-2026-11-06/silversuite/listing-proposal.md section D, adjusted to the 1.1.0 build.
+No price in any text. Not claimed because not built: launcher, SOS location sharing, set-up-for-someone flow.
 
 ## Identity
 
 | Field | Value |
 |---|---|
-| App Name (30 chars) | `Silver Suite` |
-| Short description (80 chars) | `Big buttons, clear text, real help. Utilities for 60+.` |
-| Package name | `com.nalhamzy.silverSuite` |
+| Title (30) | `Silver Suite: Senior Phone Kit` |
+| Short description (78) | `Big buttons for seniors: pill reminders, one-tap family calls, SOS, flashlight` |
+| Package | `com.idealai.silversuite` |
 | Category | Tools |
-| Tags | Accessibility, Senior, Utilities |
-| Contact email | `nalhamzy@gmail.com` |
+| Contact | `nalhamzy@gmail.com` |
 | Website | `https://nalhamzy.github.io/silver-suite/` |
-| Privacy Policy | `https://nalhamzy.github.io/silver-suite/privacy.html` |
+| Privacy policy | `https://nalhamzy.github.io/silver-suite/privacy.html` |
 | Content rating | Everyone |
 
 ## Full description
 
-> **Big buttons. Clear text. Real help.**
->
-> Silver Suite is the senior-friendly utility kit that actually feels like a premium app — not a patronizing clip-art nightmare. One calm, high-contrast home screen, six tools older users actually open every day.
->
-> **Tools included**
->
-> ★ Big clock
-> ★ Pill reminders — color-coded, multiple times per day, one-tap "Taken"
-> ★ One-tap calling — mark any contact as Emergency to pin at top
-> ★ SOS screen — pulsing 911 button with a confirm step + emergency shortcuts
-> ★ Flashlight — torch + screen-light fallback
-> ★ Magnifier — 24-120pt text scale, high-contrast mode, bold toggle
-> ★ Big-text notes
-> ★ Simple calculator — four-function, oversized keys
->
-> **Designed for 60+ eyes and shaky taps**
-> · Tap targets start at 56dp
-> · Dark mode for night use
-> · Text-size presets: Standard / Large / Extra Large
-> · No tiny icons. No buried menus.
->
-> **Silver+ (optional)**
-> Removes the banner ad and unlocks unlimited medications, contacts, and notes.
-> $29.99 launch lifetime. One payment, no subscription. Removes ads and unlocks unlimited medications, contacts, and notes.
->
-> **Privacy first.** No account. Everything on-device. AdMob for the banner on the free tier — nothing else. No data brokers.
+```
+Silver Suite is a simple phone kit for seniors and the elderly: big buttons, large text, medication reminders, one-tap calls to family and an SOS button, all on one calm screen.
 
-## Graphic assets
+Setting up a phone for an elderly parent? Add their medications, their family contacts and their emergency contact in a few minutes, then hand it over. Everything stays on the phone, with no account to create.
 
-| Asset | Size | Location |
-|---|---|---|
-| Hi-res icon | 512×512 PNG (no alpha) | `store_assets/android/icon-512.png` |
-| Feature graphic | 1024×500 PNG | `store_assets/android/feature.png` |
-| Phone screenshots | min 2, max 8 | `store_assets/phone/*.png` |
-| 7" tablet | optional | `store_assets/tablet-7/*.png` |
-| 10" tablet | optional | `store_assets/tablet-10/*.png` |
+PILL REMINDER AND MEDICATION LOG
+• Add each pill or medicine with dose, colour and times
+• A reminder notification rings at each time, even when the app is closed
+• Tap "Taken" to log the dose; see what's next today
 
-## Data safety
+ONE-TAP CALLS
+• Big contact cards for family, doctors, carers and neighbours
+• Mark emergency contacts so they appear on the SOS screen
 
-| Data type | Collected | Shared | Purpose |
-|---|---|---|---|
-| Advertising ID | Yes (AdMob free tier only) | Yes (Google AdMob) | Ad serving (non-personalized by default) |
-| App activity | No | — | — |
-| Purchases | Yes (store-handled) | — | — |
-| Everything else | No | — | — |
+SOS EMERGENCY BUTTON
+• Calls your local emergency number after a confirm step
+• Text your emergency contacts with one tap
 
-→ Select **"Data collected is not linked to the user's identity."**
+FLASHLIGHT, MAGNIFIER, NOTES, CALCULATOR
+• Flashlight with a bright-screen fallback
+• Camera magnifier: point at a label or menu, zoom in, turn on the light and freeze the picture
+• Large-text notes
+• Big-key calculator
 
-## Content rating
+BUILT FOR OLDER EYES AND HANDS
+• Large text with three size settings and dark mode
+• Big tap targets on every screen
 
-- Violence: None
-- User-generated content: Private notes, not shared
-- In-app purchases: Yes
-- Ads: Yes (banner, removable)
-- Location: No
+PRIVATE
+No account, no cloud sync, no ads. Contacts, medications, notes and settings stay on the device.
 
-Result: **Everyone**
+SILVER+
+Try everything for 7 days. After the trial the free version keeps 3 medications, 3 contacts and 5 notes. Silver+ is a one-time purchase for unlimited medications, contacts and notes. No subscription.
 
-## Ads declaration
+Silver Suite is not a medical device. In an emergency, call your local emergency number.
+```
 
-- Contains ads? **Yes.** Banner ad at bottom of screen. Removable via $2.99 IAP or any Silver+ plan. Non-personalized ads by default — the app does NOT request App Tracking Transparency consent unless the user opts in.
+## Release notes (en-US)
+
+```
+• Pill reminders now ring at the times you set (allow notifications when asked).
+• SOS calls your local emergency number and can text your emergency contacts.
+• The magnifier now uses the camera: zoom, light and freeze.
+• No more ads.
+• Small fixes.
+```
+
+## Console changes the operator must make (CHANGE)
+
+| Where | Change |
+|---|---|
+| App content > Ads | "Contains ads" -> **No** |
+| App content > Data safety | Remove "Advertising ID" collected/shared. Answer: no data collected, no data shared (purchases are handled by Google Play) |
+| App content > Advertising ID | Answer **No** (the manifest strips AD_ID) |
+| Content rating questionnaire | Ads: No |
+| Store listing | Paste the text above; do not call it a launcher |
 
 ## In-app products
 
-| Product ID | Type | Price | Description |
-|---|---|---|---|
-| `ss_premium_lifetime` | Managed product | $29.99 launch / $49.99 standard | Silver+ Lifetime |
-
-Base plan group: `silver-plus`.
-
-## Release notes
-
-```
-v1.0.0 — Welcome to Silver Suite.
-• Six everyday tools in one calm app.
-• Pulsing SOS button with 911 shortcut.
-• Dark mode + three text-size presets.
-• Ads removable via IAP. No trackers.
-```
+| Product ID | Type | Description |
+|---|---|---|
+| `ss_premium_lifetime` | Managed product | Silver+ Lifetime (price set in Play Console only) |

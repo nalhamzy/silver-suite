@@ -9,13 +9,12 @@ Free users keep the core app, with calm limits after the trial:
 - 3 medications
 - 3 favorite contacts
 - 5 large-text notes
-- Banner ads
 
-Silver+ removes those caps and removes ads.
+There are no ads (removed in 1.1.0). Silver+ removes those caps.
 
 | ID | Type | Price | What it does |
 |---|---|---|---|
-| `ss_premium_lifetime` | Non-Consumable | $29.99 launch / $49.99 standard | Silver+ Lifetime: removes ads and keeps all premium features unlocked forever |
+| `ss_premium_lifetime` | Non-Consumable | set in the stores only (never hard-coded in the app) | Silver+ Lifetime: unlimited medications, contacts and notes, forever |
 
 Legacy sandbox IDs from earlier builds (`ss_remove_ads`, `ss_premium_monthly`, `ss_premium_yearly`) are not queried by new builds. If a tester already has one stored locally, the app still treats it as unlocked so old sandbox state does not strand QA.
 
@@ -42,7 +41,7 @@ Legacy sandbox IDs from earlier builds (`ss_remove_ads`, `ss_premium_monthly`, `
 1. iPhone Settings -> App Store -> sign in with sandbox tester.
 2. In app: More tab -> Silver+ card -> Continue.
 3. Paywall reacts on `iap.onPurchaseSuccess` -> `premiumProvider.activate()`.
-4. Ad banner disappears immediately on success.
+4. The caps lift immediately on success.
 
 ### Android
 
@@ -58,19 +57,18 @@ Legacy sandbox IDs from earlier builds (`ss_remove_ads`, `ss_premium_monthly`, `
 - State: `lib/core/models/premium_state.dart`
 - Provider: `lib/providers/iap_provider.dart`
 - Paywall UI: `lib/screens/paywall_screen.dart`
-- Banner ad widget: `lib/widgets/ad_banner_widget.dart`
 
 ## Purchase flow
 
 ```text
 first launch -> PremiumNotifier starts 7-day local trial
-trial active -> isPremium + hideAds return true
+trial active -> isPremium returns true
 trial expired -> user sees lifetime paywall
 iap.buy(ss_premium_lifetime)
 store confirms purchase
 iap.onPurchaseSuccess(productId)
 PremiumNotifier.activate(productId)
-hideAdsProvider rebuilds -> AdBannerWidget returns SizedBox.shrink()
+premiumProvider rebuilds -> caps lift
 ```
 
 ## Restoration

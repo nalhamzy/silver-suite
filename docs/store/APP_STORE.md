@@ -1,110 +1,128 @@
-# App Store Listing — Silver Suite
+# App Store Listing - Silver Suite (v1.1.0)
 
-Paste into App Store Connect → App Information / Version Info.
+Source: portfolio/upgrade-2026-11-06/silversuite/listing-proposal.md, trimmed to what the 1.1.0 build does.
+Every claim below is implemented in this build. No price appears in any text (Apple 2.3.7).
+Not in the build, so not claimed: set-up-for-someone first run, SOS location sharing, caregiver check-in, localisation beyond English.
 
 ## Identity
 
 | Field | Value |
 |---|---|
-| App Name | `Silver Suite` |
-| Subtitle (30 chars) | `Big buttons. Clear help.` |
-| Bundle ID | `com.nalhamzy.silverSuite` |
-| SKU | `silversuite2026` |
-| Primary Language | English (U.S.) |
-| Primary Category | Utilities |
-| Secondary Category | Lifestyle |
-| Age Rating | 4+ |
+| Name (30) | `Silver Suite: Senior Phone Kit` |
+| Subtitle (27) | `Elderly Pill Reminder & SOS` |
+| Bundle ID | `com.idealai.silversuite` |
+| Primary language | English (U.S.) |
+| Category | Utilities (secondary Lifestyle) |
+| Age rating | 4+ |
 
-## Promotional text (170 chars)
+## Keywords (99)
 
-> Calm, high-contrast utilities for ages 60+. Big clock, pill reminders, one-tap family calling, SOS, flashlight, magnifier, notes, and a simple calculator.
+```
+big,button,large,text,easy,simple,emergency,medication,magnifier,flashlight,parents,caregiver,alarm
+```
+
+## Promotional text (164)
+
+```
+Set up Mom or Dad's phone: big buttons, pill reminders that ring on time, one-tap family calls, an SOS screen and a flashlight. No account. Data stays on the phone.
+```
 
 ## Description
 
-> **Big buttons. Clear text. Real help.**
->
-> Silver Suite is a senior-friendly utility kit — one calm, high-contrast app for the six tools older users actually open every day.
->
-> **The tools you get**
->
-> · **Big clock** on every screen.
-> · **Pill reminders** — color-coded, multiple times per day, one-tap "Taken."
-> · **One-tap calling** — your family, your doctor, your neighbor. Mark any contact as Emergency to pin it to the top.
-> · **SOS screen** — pulsing 911 button with a confirm step, plus shortcuts to your emergency contacts.
-> · **Flashlight** — instant torch, with a screen-light fallback for devices without a flash.
-> · **Magnifier** — type or paste text to read it at 24–120pt, with a high-contrast mode and a bold toggle.
-> · **Big-text notes** — large, readable, no formatting clutter.
-> · **Simple calculator** — four-function, oversized keys.
->
-> **Built for 60+ eyes and shaky taps**
->
-> · Tap targets that start at 56dp and grow from there.
-> · Three text-size presets — Standard, Large, Extra Large — applied app-wide in one switch.
-> · Full dark mode for night use.
-> · No tiny icons. No buried menus. No "tap twice to scroll."
->
-> **Silver+ (optional upgrade)**
-> Removes the banner ad and unlocks unlimited medications, contacts, and notes — plus priority access to future tools (widgets, SOS location sharing, bigger keyboard themes).
->
-> $29.99 launch lifetime. One payment, no subscription. Removes ads and unlocks unlimited medications, contacts, and notes.
->
-> **Privacy first, by design.** No account required. Everything stays on your device. No third-party analytics. Ads are served only when you're on the free tier, and even those don't follow you around — AdMob only, no data brokers.
+```
+Make Mom or Dad's phone easy again: big buttons, pill reminders that ring on time, and help one tap away.
 
-## Keywords
+Silver Suite turns a crowded smartphone into one calm screen with large text, a big clock and the few tools older adults use every day. Set it up for a parent in a few minutes, or use it yourself.
+
+PILL REMINDERS
+• Add each medication with its dose, colour and times of day
+• A reminder rings at every time you set, even when the app is closed
+• Tap "Taken" to log it; today's list shows what is done and what is next
+
+CALL FAMILY WITH ONE TAP
+• Big contact cards for family, doctors and neighbours
+• Mark anyone as an emergency contact
+
+SOS
+• One big button calls your local emergency number, after a confirm step so it never dials by accident
+• Text your emergency contacts with one tap
+• Your emergency contacts are listed right under the SOS button
+
+EVERYDAY TOOLS
+• Flashlight: uses the camera light, with a bright-screen fallback
+• Magnifier: point the camera at a label or menu, zoom in, turn on the light and freeze the picture
+• Large-text notes for lists, numbers and appointments
+• A simple calculator with big keys
+
+EASY TO SEE, EASY TO TAP
+• Three text sizes and dark mode
+• Large tap targets throughout
+
+PRIVATE BY DESIGN
+No account and no cloud. Your contacts, medications, notes and settings stay on this phone. No ads and no tracking.
+
+SILVER+
+Try everything for 7 days. After that, the free version keeps up to 3 medications, 3 contacts and 5 notes. Silver+ is one lifetime purchase that unlocks unlimited medications, contacts and notes. No subscription. Restore it any time on the same Apple ID.
+
+Silver Suite is not a medical device and does not replace advice from your doctor or pharmacist. In an emergency, always call your local emergency number.
+
+Privacy: https://nalhamzy.github.io/silver-suite/privacy.html
+```
+
+## What's New (1.1.0)
 
 ```
-senior,elderly,large,accessibility,flashlight,magnifier,pill,medication,SOS,emergency,calculator,notes
+• Pill reminders now ring at the times you set (allow notifications when asked).
+• SOS calls your local emergency number and can text your emergency contacts.
+• The magnifier now uses the camera: zoom, light and freeze.
+• No more ads. Silver+ unlocks unlimited medications, contacts and notes.
+• Small fixes.
 ```
 
-## Support & Marketing URLs
+## Other locales
+
+en-GB / en-AU and es-MX drafts are in the proposal (section C); have es-MX checked by a native speaker, and reword any line that names a feature not in this list. Do not publish de-DE, pt-BR or ar-SA until the app UI is translated. Audit each short field with ops/ci-cd/tools/store_price_audit.py.
+
+## URLs
 
 | Field | URL |
 |---|---|
-| Support URL | `https://nalhamzy.github.io/silver-suite/#support` |
-| Marketing URL | `https://nalhamzy.github.io/silver-suite/` |
-| Privacy Policy URL | `https://nalhamzy.github.io/silver-suite/privacy.html` |
+| Support | `https://nalhamzy.github.io/silver-suite/#support` |
+| Marketing | `https://nalhamzy.github.io/silver-suite/` |
+| Privacy policy | `https://nalhamzy.github.io/silver-suite/privacy.html` |
 
-## Review info
+## Review notes
 
-| Field | Value |
+```
+No login. On first launch a 7-day local trial is active, so all features are unlocked. To see the paywall, tap More > Silver+. The only product is the non-consumable ss_premium_lifetime; Restore purchases is on the same screen. Pills: tap Add, enter a name and a time a minute ahead, keep "Remind me" on, and a notification fires at that time. SOS: tap the big button; a confirm dialog appears before the dialer opens, so no call is placed unless "Call" is confirmed. Magnifier: uses the camera (permission asked on first open). The flashlight uses the camera light only to toggle the torch.
+```
+
+## App Privacy answers (CHANGE in App Store Connect)
+
+1.1.0 has no ads SDK and no analytics by default. Set **Data Not Collected**.
+
+| Category | Answer |
 |---|---|
-| Contact Name | Nasir Alhamzy |
-| Contact Email | nalhamzy@gmail.com |
-| Demo Account | Not required — no login. |
-| Notes to reviewer | The SOS screen shows a confirm dialog before dialing 911 — it will not call emergency services during automated testing unless the tester taps "Call 911." The torch uses the `torch_light` plugin and falls back gracefully on simulators/devices without flash. |
+| Identifiers (Device ID / advertising ID) | REMOVE (was "Yes, AdMob") |
+| Usage Data (product interaction, advertising data) | REMOVE (was "Yes, AdMob") |
+| Everything else | Not collected |
+| Tracking | No |
 
-## Release notes (v1.0.0)
-
-```
-Welcome to Silver Suite 1.0.
-• Big clock + big buttons.
-• Pill reminders, one-tap contact calling, SOS.
-• Flashlight, magnifier, notes, calculator.
-• Dark mode + three text-size presets.
-• Privacy first — everything stays on your device.
-```
-
-## App Privacy labels
-
-| Category | Collected? | Linked to you? | Used for tracking? |
-|---|---|---|---|
-| Contact Info | No (emergency contacts are stored locally by the user) | — | — |
-| Location | No | — | — |
-| Identifiers (advertising ID) | Yes (AdMob) | No | No (non-personalized ads by default) |
-| Usage Data (ad interactions) | Yes (AdMob) | No | No |
-| Purchases | Yes (Apple-handled) | Yes | No |
-| Health / Medical Info | No | — | — |
+Optional anonymous usage counts (EventLogger) are off unless the release build sets EVENTS_URL. If the operator turns them on, declare Usage Data > Product Interaction, not linked to identity, not used for tracking.
 
 ## In-App Purchases
 
-| Product | Type | Reference | Price |
-|---|---|---|---|
-| Silver+ Lifetime | Non-Consumable | `ss_premium_lifetime` | $29.99 launch / $49.99 standard |
+| Product | Type | Reference |
+|---|---|---|
+| Silver+ Lifetime | Non-Consumable | `ss_premium_lifetime` (price is set in ASC only) |
 
-Subscription group name: `Silver+ Membership`.
+## Screenshot captions
 
-## Asset checklist
-
-- [ ] App icon 1024×1024 — `assets/icon/icon.png`
-- [ ] Phone + tablet screenshots — see `store_assets/`
-- [ ] App Preview (optional, 15–30s)
+1. The senior phone kit for Mom & Dad
+2. Pill reminders that ring on time
+3. Call family with one big tap
+4. SOS: call for help, text your family
+5. Read labels with your camera
+6. Flashlight, notes and a big calculator
+7. Big text, dark mode, calm screens
+8. Private: no account, no cloud

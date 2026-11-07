@@ -40,21 +40,17 @@
 <body>
 <nav class="back"><a href="./">← Silver Suite</a></nav>
 <h1>Privacy Policy</h1>
-<p class="meta">Effective date: 17 April 2026</p>
+<p class="meta">Effective date: 7 November 2026 (version 1.1.0)</p>
 
-<blockquote><strong>TL;DR</strong> — No account. No analytics. Your data stays on your phone. The free tier shows a banner ad via Google AdMob — upgrade removes it permanently.</blockquote>
+<blockquote><strong>TL;DR</strong> — No account. No ads. No tracking. Your data stays on your phone.</blockquote>
 
 <h2>What Silver Suite itself collects</h2>
-<p><strong>Nothing.</strong> There is no analytics pipeline, no crash reporter, no server we control. The app has no account system.</p>
+<p><strong>Nothing.</strong> There is no crash reporter and no account system. The only thing a build can send is the optional anonymous usage counts described below.</p>
 
-<h2>Ads (free tier only, via Google AdMob)</h2>
-<p>When ads are enabled — meaning you haven't yet bought Remove Ads or any Silver+ plan — the Google Mobile Ads SDK runs inside the app. By default we request <strong>non-personalized</strong> ads. AdMob receives:</p>
-<ul>
-  <li>Your device's advertising identifier (IDFA on iOS, AAID on Android)</li>
-  <li>Ad request metadata (country-level IP, ad unit ID, app version)</li>
-</ul>
-<p>The moment you buy Remove Ads or Silver+, the AdMob SDK is no longer called. No further ad requests are made from your device.</p>
-<p>AdMob policy: <a href="https://policies.google.com/privacy">policies.google.com/privacy</a></p>
+<h2>Ads and tracking</h2>
+<p>Silver Suite 1.1.0 has no ads and contains no advertising or tracking code. It does not read your advertising identifier. Earlier versions (1.0.x) showed a banner ad through Google AdMob on the free tier; that code was removed.</p>
+<h2>Optional anonymous usage counts</h2>
+<p>Only when a build is configured with a counting address, the app can send anonymous usage counts (for example, that a screen was opened). These contain no name, account, device identifier, advertising identifier or IP address and are stored only as daily totals. Builds without that address send nothing.</p>
 
 <h2>What lives on your device</h2>
 <ul>
@@ -72,14 +68,18 @@
 <h2>Permissions</h2>
 <table>
   <tr><th>Permission</th><th>Why</th></tr>
-  <tr><td>Camera</td><td>To toggle the torch LED (required by <code>torch_light</code>). We never capture photos or video.</td></tr>
-  <tr><td>Internet</td><td>AdMob ad requests on the free tier only.</td></tr>
+  <tr><td>Camera</td><td>The magnifier shows the camera picture so you can zoom, and the flashlight uses the camera light. Nothing is recorded or saved.</td></tr>
+  <tr><td>Notifications</td><td>Pill reminders at the times you set. Reminders are scheduled on the phone.</td></tr>
+  <tr><td>Internet</td><td>Used by the store for purchases, and only if a build sends the optional usage counts above.</td></tr>
   <tr><td>Billing</td><td>To talk to Play Billing.</td></tr>
+  <tr><td>Run at start-up (Android)</td><td>To put pill reminders back after the phone restarts.</td></tr>
 </table>
-<p>No contacts, calendar, microphone, or location permissions are requested — ever.</p>
+<p>No contacts, calendar, microphone, or location permissions are requested.</p>
 
 <h2>Phone calls</h2>
 <p>When you tap a contact's call button, Silver Suite invokes the system dialer via a standard <code>tel:</code> URL. We do not place the call, intercept it, or log it.</p>
+<h3>Texting your emergency contacts</h3>
+<p>The SOS screen opens your phone's messaging app with a ready message addressed to your emergency contacts. You press Send. Silver Suite does not send the message or see your location.</p>
 
 <h2>GDPR / California / Australia rights</h2>
 <ul>
@@ -88,7 +88,7 @@
   <li><strong>Opt out of sale</strong> — no sale happens.</li>
   <li><strong>Automated decision-making</strong> — none occurs.</li>
 </ul>
-<p>EU/UK users: legal basis for processing the advertising identifier (free tier only) is consent. Withdraw by upgrading to any paid tier, or via device-level settings.</p>
+<p>Silver Suite processes no advertising identifier and no personal data on our servers.</p>
 
 <h2>Children</h2>
 <p>Silver Suite is designed for adults. It is not directed at children under 13 and we do not knowingly collect personal information from them.</p>

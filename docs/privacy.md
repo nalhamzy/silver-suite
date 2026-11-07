@@ -5,7 +5,7 @@ permalink: /privacy.html
 
 # Silver Suite — Privacy Policy
 
-_Effective date: 17 April 2026_
+_Effective date: 7 November 2026 (version 1.1.0)_
 
 Silver Suite ("the app") is built by Nasir Alhamzy. This document is the full story of what the app does with your information.
 
@@ -13,26 +13,21 @@ Silver Suite ("the app") is built by Nasir Alhamzy. This document is the full st
 
 - **No account. No login.** The app works fully the moment you open it.
 - **All your data stays on your phone.** Contacts, pills, notes, settings — local only.
-- **One narrow exception: ads.** On the free tier, Google AdMob serves a banner. The Ad-free tier ($2.99 one-time) or any Silver+ plan removes it permanently.
+- **No ads. No tracking.** Version 1.1.0 contains no advertising code.
 - **No third-party analytics.** No Google Analytics, no Sentry, no Mixpanel, no Meta SDK.
 - **No data sales. Ever.**
 
 ## Data we collect
 
-**Silver Suite itself collects nothing.** There is no usage telemetry, no crash reporter, no server we control. The app does not have an account system.
+**Silver Suite itself collects nothing.** There is no crash reporter and no account system. The only thing a build can send is the optional anonymous usage counts described below. 
 
-### Ads (free tier only, via Google AdMob)
+### Ads and tracking
 
-When ads are enabled (i.e. you haven't yet bought Remove Ads or a Silver+ plan), the Google Mobile Ads SDK runs inside the app. By default we request **non-personalized** ads, which means AdMob does not build a behavioral profile. AdMob still receives:
+Version 1.1.0 has no ads and contains no advertising or tracking code. It does not read your advertising identifier. Versions 1.0.x showed a banner ad through Google AdMob; that code was removed.
 
-- Your device's advertising identifier (IDFA on iOS, AAID on Android)
-- The ad request itself (country-level IP, ad unit ID, app version)
+### Optional anonymous usage counts
 
-It uses this to serve contextual ads and for click fraud detection. You can reset the advertising identifier in iOS Settings → Privacy & Security → Tracking, or Android Settings → Google → Ads.
-
-**The moment you buy Remove Ads or a Silver+ plan**, the AdMob SDK is no longer called — `hideAdsProvider` short-circuits the banner widget. No further ad requests are made.
-
-AdMob's full policy: https://policies.google.com/privacy
+Only when a build is configured with a counting address, the app can send anonymous usage counts (for example, that a screen was opened). These contain no name, account, device identifier, advertising identifier or IP address and are stored only as daily totals. Builds without that address send nothing.
 
 ## What lives on your device
 
@@ -54,15 +49,21 @@ When you tap a contact's call button, Silver Suite invokes the system dialer via
 
 ## Flashlight / magnifier
 
-- The flashlight uses your device's camera flash hardware through the `torch_light` plugin. We toggle it on/off; we never access the camera image.
-- The magnifier never touches the camera — you type or paste text; we render it large.
+- The flashlight toggles the camera light.
+- The magnifier shows the live camera picture on screen so you can zoom, light and freeze it. Nothing is recorded or saved, and the picture never leaves the phone.
+
+## SOS and texting
+
+The SOS button opens the dialer for your local emergency number after you confirm. "Text my emergency contacts" opens your messaging app with a ready message; you press Send. Silver Suite does not send it and does not see your location.
 
 ## Permissions
 
 | Permission | When | Why |
 |---|---|---|
-| Camera (Android: `CAMERA`, iOS: `NSCameraUsageDescription`) | Required by `torch_light` | To toggle the torch LED. We do not capture video/photos. |
-| Internet (Android: `INTERNET`) | Free-tier only | AdMob ad requests. |
+| Camera | Magnifier and flashlight | Live camera picture for zoom; nothing is recorded or saved. |
+| Notifications | Pill reminders | Reminders you set, scheduled on the phone. |
+| Run at start-up (Android) | After a restart | Puts pill reminders back. |
+| Internet | Purchases, optional usage counts | Store purchases; usage counts only if a build sets a counting address. |
 | Billing (Android: `com.android.vending.BILLING`) | On purchase | Talk to Play Billing. |
 
 We request **nothing else**: no contacts, no calendar, no microphone, no location.
@@ -78,7 +79,7 @@ Silver Suite is designed for adults. It is not directed at children under 13 and
 - **Right to opt out of sale**: no sale happens — nothing to opt out of.
 - **Right to object to automated decision-making**: no automated decisions are made.
 
-For EU/UK users, the legal basis for processing the advertising identifier (free tier only) is your consent. You can withdraw consent at any time by upgrading to any paid tier — or by denying the relevant device-level setting.
+Silver Suite processes no advertising identifier and no personal data on our servers.
 
 ## Changes
 
