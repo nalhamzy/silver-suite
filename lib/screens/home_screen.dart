@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:silver_suite/core/constants/theme.dart';
 import 'package:silver_suite/core/utils/responsive.dart';
+import 'package:silver_suite/providers/emergency_provider.dart';
 import 'package:silver_suite/providers/navigation_provider.dart';
 import 'package:silver_suite/screens/calculator_screen.dart';
 import 'package:silver_suite/screens/flashlight_screen.dart';
@@ -53,10 +54,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           children: [
             _BigClock(now: _now),
             SizedBox(height: context.s(16)),
-            _SosBanner(onTap: () => _push(const SosScreen())),
+            _SosBanner(
+              number: ref.watch(emergencyNumberProvider),
+              onTap: () => _push(const SosScreen()),
+            ),
             SizedBox(height: context.s(18)),
-            Text('Tools',
-                style: Theme.of(context).textTheme.headlineSmall),
+            Text('Tools', style: Theme.of(context).textTheme.headlineSmall),
             SizedBox(height: context.s(12)),
             GridView.count(
               crossAxisCount: 2,
@@ -70,8 +73,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   subtitle: 'Reminders & log',
                   icon: Icons.medication_liquid_outlined,
                   gradient: AppTheme.amberGradient,
-                  onTap: () =>
-                      ref.read(tabProvider.notifier).go(AppTab.pills),
+                  onTap: () => ref.read(tabProvider.notifier).go(AppTab.pills),
                 ),
                 BigActionCard(
                   title: 'Contacts',
@@ -151,9 +153,9 @@ class _BigClock extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   DateFormat('EEEE, MMMM d').format(now),
-                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
+                  style: Theme.of(
+                    context,
+                  ).textTheme.bodyLarge?.copyWith(fontWeight: FontWeight.w700),
                 ),
               ],
             ),
@@ -166,8 +168,7 @@ class _BigClock extends StatelessWidget {
               borderRadius: BorderRadius.circular(18),
             ),
             alignment: Alignment.center,
-            child: const Icon(Icons.access_time,
-                color: Colors.white, size: 30),
+            child: const Icon(Icons.access_time, color: Colors.white, size: 30),
           ),
         ],
       ),
@@ -176,8 +177,9 @@ class _BigClock extends StatelessWidget {
 }
 
 class _SosBanner extends StatelessWidget {
+  final String number;
   final VoidCallback onTap;
-  const _SosBanner({required this.onTap});
+  const _SosBanner({required this.number, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -209,8 +211,11 @@ class _SosBanner extends StatelessWidget {
                   borderRadius: BorderRadius.circular(16),
                 ),
                 alignment: Alignment.center,
-                child: const Icon(Icons.emergency_outlined,
-                    color: Colors.white, size: 30),
+                child: const Icon(
+                  Icons.emergency_outlined,
+                  color: Colors.white,
+                  size: 30,
+                ),
               ),
               const SizedBox(width: 14),
               Expanded(
@@ -220,23 +225,21 @@ class _SosBanner extends StatelessWidget {
                   children: [
                     Text(
                       'Emergency',
-                      style: Theme.of(context)
-                          .textTheme
-                          .headlineSmall
-                          ?.copyWith(color: Colors.white),
+                      style: Theme.of(
+                        context,
+                      ).textTheme.headlineSmall?.copyWith(color: Colors.white),
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      'Big SOS button & 911 shortcut',
+                      'Call $number or text your family',
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            color: Colors.white.withValues(alpha: 0.9),
-                          ),
+                        color: Colors.white.withValues(alpha: 0.9),
+                      ),
                     ),
                   ],
                 ),
               ),
-              const Icon(Icons.chevron_right,
-                  color: Colors.white, size: 30),
+              const Icon(Icons.chevron_right, color: Colors.white, size: 30),
             ],
           ),
         ),
