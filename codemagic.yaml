@@ -49,7 +49,8 @@ workflows:
         script: |
           flutter build appbundle --release \
             --build-name=$VERSION_NAME \
-            --build-number=$BUILD_NUMBER
+            --build-number=$BUILD_NUMBER \
+            --dart-define=EVENTS_URL=$EVENTS_URL
 
       - name: Install CocoaPods dependencies
         script: |
@@ -77,6 +78,7 @@ workflows:
           flutter build ipa --release \
             --build-name=$VERSION_NAME \
             --build-number=$BUILD_NUMBER \
+            --dart-define=EVENTS_URL=$EVENTS_URL \
             --export-options-plist=/Users/builder/export_options.plist
 
     artifacts:
@@ -160,6 +162,7 @@ workflows:
           flutter build ipa --release \
             --build-name=$VERSION_NAME \
             --build-number=$BUILD_NUMBER \
+            --dart-define=EVENTS_URL=$EVENTS_URL \
             --export-options-plist=/Users/builder/export_options.plist
     artifacts:
       - build/ios/ipa/*.ipa
@@ -205,7 +208,8 @@ workflows:
         script: |
           flutter build appbundle --release \
             --build-name=$VERSION_NAME \
-            --build-number=$BUILD_NUMBER
+            --build-number=$BUILD_NUMBER \
+            --dart-define=EVENTS_URL=$EVENTS_URL
     artifacts:
       - build/app/outputs/bundle/release/*.aab
       - build/app/outputs/mapping/release/mapping.txt

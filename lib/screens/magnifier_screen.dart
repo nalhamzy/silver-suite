@@ -1,3 +1,4 @@
+import 'package:silver_suite/core/analytics/event_logger.dart';
 import 'package:camera/camera.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -34,6 +35,7 @@ class _MagnifierScreenState extends ConsumerState<MagnifierScreen> {
   @override
   void initState() {
     super.initState();
+    EventLogger.log('magnifier_open');
     _mode = ref.read(cameraMagnifierSupportedProvider)
         ? _Mode.camera
         : _Mode.text;

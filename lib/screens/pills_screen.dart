@@ -1,3 +1,4 @@
+import 'package:silver_suite/core/analytics/event_logger.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -701,6 +702,7 @@ class _PillEditorState extends ConsumerState<PillEditor> {
       await pills.update(schedule);
     } else {
       await pills.add(schedule);
+      EventLogger.log('pill_added', {'remind': _remind});
     }
     // Ask for notification permission when reminders are first wanted, not
     // at app launch, so the request makes sense to the user.

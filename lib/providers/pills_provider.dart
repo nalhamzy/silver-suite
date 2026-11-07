@@ -1,3 +1,4 @@
+import 'package:silver_suite/core/analytics/event_logger.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:silver_suite/core/models/pill.dart';
 import 'package:silver_suite/core/review/review_prompt.dart';
@@ -52,6 +53,7 @@ class PillLogsNotifier extends Notifier<List<PillLog>> {
       timeOfDay: timeOfDay,
       takenAt: DateTime.now(),
     );
+    EventLogger.log('dose_taken');
     state = [log, ...state];
     await ref.read(storageServiceProvider).savePillLogs(state);
     // Maybe ask for a store rating (5th dose or a 7-day streak, at most

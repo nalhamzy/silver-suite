@@ -1,3 +1,4 @@
+import 'package:silver_suite/core/analytics/event_logger.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -286,6 +287,7 @@ class _BigSOSButtonState extends State<_BigSOSButton>
   @override
   void initState() {
     super.initState();
+    EventLogger.log('sos_open');
     _ctrl = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1500),

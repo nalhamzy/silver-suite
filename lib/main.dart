@@ -1,3 +1,4 @@
+import 'package:silver_suite/core/analytics/event_logger.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -21,6 +22,7 @@ Future<void> main() async {
     const SystemUiOverlayStyle(statusBarColor: Colors.transparent),
   );
 
+  EventLogger.log('app_open');
   final prefs = await SharedPreferences.getInstance();
   final storage = StorageService(prefs);
   final reminders = ReminderService(LocalNotificationsGateway());

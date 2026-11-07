@@ -1,3 +1,4 @@
+import 'package:silver_suite/core/analytics/event_logger.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -58,6 +59,7 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
   @override
   void initState() {
     super.initState();
+    EventLogger.log('paywall_view');
     _sub = ref.read(iapServiceProvider).updates.listen(_onUpdate);
   }
 
@@ -86,6 +88,7 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
     setState(() => _busy = false);
     switch (u.kind) {
       case PurchaseUpdateKind.purchased:
+        EventLogger.log('purchase_success');
         HapticFeedback.mediumImpact();
         _say(PaywallCopy.purchased, _Tone.good);
       case PurchaseUpdateKind.restored:
@@ -93,6 +96,7 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
       case PurchaseUpdateKind.pending:
         _say(PaywallCopy.pending, _Tone.info);
       case PurchaseUpdateKind.canceled:
+        EventLogger.log('purchase_cancel');
         _say(PaywallCopy.canceled, _Tone.info);
       case PurchaseUpdateKind.error:
         _say(PaywallCopy.error, _Tone.bad);
@@ -280,6 +284,7 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
       _status = null;
     });
     HapticFeedback.mediumImpact();
+    EventLogger.log('checkout_start');
     final ok = await ref.read(iapServiceProvider).buy(productId);
     if (!mounted) return;
     if (!ok) {
@@ -308,6 +313,7 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
     if (!mounted) return;
     setState(() => _restoring = false);
     final unlocked = found || ref.read(premiumProvider).hasLifetime;
+    EventLogger.log(unlocked ? 'restore_found' : 'restore_none');
     _say(
       unlocked ? PaywallCopy.restored : PaywallCopy.nothingToRestore,
       unlocked ? _Tone.good : _Tone.info,
