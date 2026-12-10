@@ -1,0 +1,5 @@
+# Store-screenshot renders are not part of the normal suite. Run them with:
+#   flutter test test/render/store_shots.dart --run-skipped --update-goldens
+tags:
+  preview:
+    skip: "store screenshot render; run with --run-skipped"
